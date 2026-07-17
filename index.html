@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>കാഴ്ചയും വർണ്ണങ്ങളുടെ ലോകവും | Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;600;800&family=Noto+Sans+Malayalam:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e1128;
+    --panel:#161a3a;
+    --panel2:#1d2350;
+    --cream:#f2efe6;
+    --muted:#a9addf;
+    --v:#7b5cff; --i:#4b6bff; --b:#2f9bff; --g:#2fd08a; --y:#f4d13c; --o:#ff9a3c; --r:#ff5c5c;
+    --gradient: linear-gradient(90deg,var(--v),var(--i),var(--b),var(--g),var(--y),var(--o),var(--r));
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100vh;
+    background: radial-gradient(1200px 600px at 80% -10%, #232a63 0%, transparent 60%), var(--ink);
+    color:var(--cream);
+    font-family:'Manrope', sans-serif;
+    padding:28px 16px 60px;
+  }
+  [lang-en]{display:none;}
+  body.en [lang-en]{display:inline;}
+  body.en [lang-ml]{display:none;}
+  .malayalam, body:not(.en) *{font-family:'Noto Sans Malayalam','Manrope',sans-serif;}
+  body.en *{font-family:'Manrope',sans-serif;}
+  .wrap{max-width:720px; margin:0 auto;}
+
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:22px; gap:12px; flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-badge{
+    width:40px;height:40px;border-radius:10px;
+    background:var(--gradient);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800; color:var(--ink); font-size:13px; font-family:'Fraunces',serif;
+  }
+  .brand-name{font-weight:800; letter-spacing:.02em; font-size:15px;}
+  .brand-sub{font-size:11px; color:var(--muted);}
+  .lang-toggle{
+    display:flex; background:var(--panel); border-radius:999px; padding:3px; border:1px solid #2c336b;
+  }
+  .lang-toggle button{
+    border:none; background:transparent; color:var(--muted); padding:7px 14px;
+    border-radius:999px; font-weight:700; font-size:12px; cursor:pointer; font-family:'Manrope',sans-serif;
+  }
+  .lang-toggle button.active{background:var(--gradient); color:var(--ink);}
+
+  .hero{
+    background:var(--panel); border-radius:20px; padding:26px 24px; margin-bottom:20px;
+    border:1px solid #2c336b; position:relative; overflow:hidden;
+  }
+  .hero svg{width:100%; max-width:280px; display:block; margin:0 auto 10px;}
+  .eyebrow{
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#8f96e6; font-weight:800; margin-bottom:8px;
+  }
+  h1{
+    font-family:'Fraunces',serif; font-weight:700; font-size:26px; line-height:1.2; margin:0 0 8px;
+  }
+  body.en h1{font-family:'Fraunces',serif;}
+  .desc{color:var(--muted); font-size:14px; line-height:1.6;}
+
+  .meta-row{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;}
+  .pill{
+    background:var(--panel2); border:1px solid #2c336b; border-radius:999px; padding:6px 12px; font-size:12px; color:var(--muted);
+  }
+
+  #gate, #quiz-area, #result-area{display:none;}
+  .show{display:block !important;}
+
+  .card{
+    background:var(--panel); border:1px solid #2c336b; border-radius:var(--radius); padding:20px; margin-bottom:14px;
+  }
+  .qnum{font-size:12px; color:#8f96e6; font-weight:800; letter-spacing:.06em; margin-bottom:6px;}
+  .qtext{font-size:16px; font-weight:600; margin-bottom:14px; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:9px;}
+  .opt{
+    text-align:left; background:var(--panel2); border:1px solid #2c336b; color:var(--cream);
+    padding:12px 14px; border-radius:12px; cursor:pointer; font-size:14px; font-family:inherit;
+    transition:.15s;
+  }
+  .opt:hover{border-color:#4b6bff;}
+  .opt.correct{background:rgba(47,208,138,.18); border-color:var(--g);}
+  .opt.wrong{background:rgba(255,92,92,.18); border-color:var(--r);}
+  .opt[disabled]{cursor:default;}
+
+  .btn{
+    background:var(--gradient); color:var(--ink); border:none; padding:13px 22px; border-radius:12px;
+    font-weight:800; font-size:14px; cursor:pointer; font-family:inherit; width:100%;
+  }
+  .btn.secondary{background:var(--panel2); color:var(--cream); border:1px solid #2c336b;}
+  .btn:disabled{opacity:.5; cursor:not-allowed;}
+
+  .progress{height:6px; background:var(--panel2); border-radius:999px; overflow:hidden; margin-bottom:18px;}
+  .progress-bar{height:100%; background:var(--gradient); width:0%; transition:.3s;}
+
+  .score-ring{
+    width:150px;height:150px;border-radius:50%;margin:10px auto 18px;
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    background:conic-gradient(var(--g) calc(var(--pct)*1%), var(--panel2) 0);
+  }
+  .score-ring-inner{
+    width:120px;height:120px;border-radius:50%;background:var(--panel);
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+  }
+  .score-num{font-family:'Fraunces',serif; font-size:32px; font-weight:700;}
+  .score-label{font-size:11px; color:var(--muted);}
+
+  .share-row{display:flex; gap:10px; margin-top:14px;}
+  .share-row .btn{width:auto; flex:1; font-size:13px; padding:12px;}
+  .wa{background:#25D366; color:#06210f;}
+
+  footer{text-align:center; color:var(--muted); font-size:12px; margin-top:26px;}
+  .locked-box{text-align:center; padding:30px 10px;}
+  .locked-box .big{font-size:40px; margin-bottom:6px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="brand-badge">AA</div>
+      <div>
+        <div class="brand-name">Abacus Academy</div>
+        <div class="brand-sub"><span lang-ml>SSLC ഭൗതികശാസ്ത്രം</span><span lang-en>SSLC Physics</span></div>
+      </div>
+    </div>
+    <div class="lang-toggle">
+      <button id="btn-ml" class="active" onclick="setLang('ml')">മലയാളം</button>
+      <button id="btn-en" onclick="setLang('en')">English</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <svg viewBox="0 0 280 130">
+      <polygon points="140,10 90,110 190,110" fill="#e7e4ff" opacity="0.15" stroke="#8f96e6" stroke-width="1.5"/>
+      <line x1="10" y1="70" x2="118" y2="78" stroke="#f2efe6" stroke-width="2"/>
+      <line x1="160" y1="80" x2="270" y2="30" stroke="var(--v)" stroke-width="2"/>
+      <line x1="160" y1="82" x2="270" y2="45" stroke="var(--i)" stroke-width="2"/>
+      <line x1="160" y1="84" x2="270" y2="58" stroke="var(--b)" stroke-width="2"/>
+      <line x1="160" y1="86" x2="270" y2="70" stroke="var(--g)" stroke-width="2"/>
+      <line x1="160" y1="88" x2="270" y2="82" stroke="var(--y)" stroke-width="2"/>
+      <line x1="160" y1="90" x2="270" y2="94" stroke="var(--o)" stroke-width="2"/>
+      <line x1="160" y1="92" x2="270" y2="106" stroke="var(--r)" stroke-width="2"/>
+    </svg>
+    <div class="eyebrow"><span lang-ml>യൂണിറ്റ് 3 · ക്വിസ്</span><span lang-en>Unit 3 · Quiz</span></div>
+    <h1>
+      <span lang-ml>കാഴ്ചയും വർണ്ണങ്ങളുടെ ലോകവും</span>
+      <span lang-en>Vision and the World of Colours</span>
+    </h1>
+    <div class="desc">
+      <span lang-ml>പ്രകാശപ്രകീർണ്ണനം മുതൽ പ്രാഥമിക-ദ്വിതീയ വർണ്ണങ്ങൾ വരെയുള്ള ഭാഗത്തിൽ നിന്നുള്ള 14 ചോദ്യങ്ങൾ.</span>
+      <span lang-en>14 questions covering dispersion of light through primary &amp; secondary colours.</span>
+    </div>
+    <div class="meta-row">
+      <div class="pill">📘 <span lang-ml>14 ചോദ്യങ്ങൾ</span><span lang-en>14 questions</span></div>
+      <div class="pill">⏱ <span lang-ml>ദിവസത്തിൽ ഒരു ശ്രമം</span><span lang-en>1 attempt/day</span></div>
+      <div class="pill">🕤 9:30–10:30 PM</div>
+    </div>
+  </div>
+
+  <!-- GATE -->
+  <div id="gate" class="card show">
+    <div id="gate-closed" style="display:none;">
+      <div class="locked-box">
+        <div class="big">🔒</div>
+        <div class="qtext"><span lang-ml>ക്വിസ് 9:30 PM മുതൽ 10:30 PM വരെ മാത്രം ലഭ്യമാണ്.</span><span lang-en>Quiz is open only from 9:30 PM to 10:30 PM.</span></div>
+        <div class="desc" id="time-now"></div>
+      </div>
+    </div>
+    <div id="gate-locked" style="display:none;">
+      <div class="locked-box">
+        <div class="big">✅</div>
+        <div class="qtext"><span lang-ml>ഇന്ന് നിങ്ങൾ ക്വിസ് പൂർത്തിയാക്കി കഴിഞ്ഞു.</span><span lang-en>You've already completed today's attempt.</span></div>
+        <div class="desc" id="prev-score-line"></div>
+      </div>
+    </div>
+    <div id="gate-open" style="display:none;">
+      <div class="qtext"><span lang-ml>തയ്യാറാണോ?</span><span lang-en>Ready to begin?</span></div>
+      <div class="desc" style="margin-bottom:14px;"><span lang-ml>ക്വിസ് ആരംഭിച്ചാൽ ഇന്നത്തെ ഒരേയൊരു ശ്രമമായി ഇത് രേഖപ്പെടുത്തും.</span><span lang-en>Starting will lock in today's single attempt.</span></div>
+      <button class="btn" onclick="startQuiz()"><span lang-ml>ക്വിസ് ആരംഭിക്കുക</span><span lang-en>Start Quiz</span></button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-area">
+    <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+    <div id="question-holder"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-area">
+    <div class="card" style="text-align:center;">
+      <div class="eyebrow"><span lang-ml>ഫലം</span><span lang-en>Result</span></div>
+      <div class="score-ring" id="score-ring">
+        <div class="score-ring-inner">
+          <div class="score-num" id="score-num">0/14</div>
+          <div class="score-label"><span lang-ml>ശരി ഉത്തരങ്ങൾ</span><span lang-en>correct</span></div>
+        </div>
+      </div>
+      <div class="desc" id="result-msg"></div>
+      <div class="share-row">
+        <button class="btn wa" onclick="shareWA()">📱 WhatsApp</button>
+        <button class="btn secondary" onclick="reviewAnswers()"><span lang-ml>അവലോകനം</span><span lang-en>Review</span></button>
+      </div>
+    </div>
+    <div id="review-holder"></div>
+  </div>
+
+  <footer>
+    <span lang-ml>Abacus Academy · Parambil Peedika &amp; Puthur Pallikkal</span>
+    <span lang-en>Abacus Academy · Parambil Peedika &amp; Puthur Pallikkal</span>
+  </footer>
+</div>
+
+<script>
+const QUESTIONS = [
+  {ml:"വെളുത്ത പ്രകാശം ഘടകവർണ്ണങ്ങളായി വേർപിരിയുന്ന പ്രതിഭാസത്തിന്റെ പേരെന്ത്?", en:"What is the phenomenon in which white light splits into its component colours called?",
+   opts:[{ml:"പ്രതിഫലനം",en:"Reflection"},{ml:"പ്രകാശപ്രകീർണ്ണനം (Dispersion)",en:"Dispersion"},{ml:"അപവർത്തനം",en:"Refraction"},{ml:"വിസരണം (Scattering)",en:"Scattering"}], correct:1},
+  {ml:"ദൃശ്യപ്രകാശ വർണ്ണരാജിയിലെ (VIBGYOR) ശരിയായ ക്രമം ഏത്?", en:"What is the correct order of colours in the visible spectrum (VIBGYOR)?",
+   opts:[{ml:"ചുവപ്പ് മുതൽ വയലറ്റ്",en:"Red to Violet"},{ml:"വയലറ്റ് മുതൽ ചുവപ്പ്",en:"Violet to Red"},{ml:"പച്ച മുതൽ ചുവപ്പ്",en:"Green to Red"},{ml:"നീല മുതൽ മഞ്ഞ",en:"Blue to Yellow"}], correct:1},
+  {ml:"പ്രിസത്തിലൂടെ കടക്കുമ്പോൾ പ്രകാശരശ്മിക്ക് ദിശാവ്യതിയാനം സംഭവിക്കുന്നത് പ്രിസത്തിന്റെ ഏത് ഭാഗത്തേക്കാണ്?", en:"While passing through a prism, the light ray deviates towards which part of the prism?",
+   opts:[{ml:"പാദം (Base)",en:"Base"},{ml:"അഗ്രം (Vertex)",en:"Vertex"},{ml:"മുകൾവശം",en:"Top edge"},{ml:"പിൻവശം",en:"Back surface"}], correct:0},
+  {ml:"ഏറ്റവും കുറഞ്ഞ തരംഗദൈർഘ്യമുള്ള പ്രകാശവർണ്ണം ഏത്?", en:"Which colour of light has the least wavelength?",
+   opts:[{ml:"ചുവപ്പ്",en:"Red"},{ml:"മഞ്ഞ",en:"Yellow"},{ml:"വയലറ്റ്",en:"Violet"},{ml:"പച്ച",en:"Green"}], correct:2},
+  {ml:"ഏറ്റവും കൂടിയ തരംഗദൈർഘ്യമുള്ള പ്രകാശവർണ്ണം ഏത്?", en:"Which colour of light has the highest wavelength?",
+   opts:[{ml:"വയലറ്റ്",en:"Violet"},{ml:"ഇൻഡിഗോ",en:"Indigo"},{ml:"ചുവപ്പ്",en:"Red"},{ml:"നീല",en:"Blue"}], correct:2},
+  {ml:"പ്രിസത്തിലൂടെ കടക്കുമ്പോൾ ഏറ്റവും കൂടുതൽ വ്യതിയാനം സംഭവിക്കുന്ന വർണ്ണം ഏത്?", en:"Which colour undergoes the maximum deviation while passing through a prism?",
+   opts:[{ml:"ചുവപ്പ്",en:"Red"},{ml:"വയലറ്റ്",en:"Violet"},{ml:"ഓറഞ്ച്",en:"Orange"},{ml:"മഞ്ഞ",en:"Yellow"}], correct:1},
+  {ml:"ഏറ്റവും കുറഞ്ഞ വ്യതിയാനം സംഭവിക്കുന്ന വർണ്ണം ഏത്?", en:"Which colour undergoes the least deviation?",
+   opts:[{ml:"ചുവപ്പ്",en:"Red"},{ml:"വയലറ്റ്",en:"Violet"},{ml:"നീല",en:"Blue"},{ml:"ഇൻഡിഗോ",en:"Indigo"}], correct:0},
+  {ml:"വ്യത്യസ്ത വർണ്ണങ്ങൾ ചേർന്നുണ്ടാകുന്ന പ്രകാശത്തെ എന്ത് വിളിക്കുന്നു?", en:"What is light made up of different colours called?",
+   opts:[{ml:"ഏകവർണ്ണ പ്രകാശം",en:"Monochromatic light"},{ml:"സമന്വിത പ്രകാശം (Composite light)",en:"Composite light"},{ml:"പ്രാഥമിക പ്രകാശം",en:"Primary light"},{ml:"സ്പെക്ട്രം",en:"Spectrum"}], correct:1},
+  {ml:"മഴവില്ല് ഉണ്ടാകുന്നതിൽ ജലകണികകളിൽ ഏതെല്ലാം പ്രതിഭാസങ്ങൾ ഉൾപ്പെടുന്നു?", en:"Which phenomena in water droplets are involved in the formation of a rainbow?",
+   opts:[{ml:"അപവർത്തനം മാത്രം",en:"Refraction only"},{ml:"പ്രതിഫലനം മാത്രം",en:"Reflection only"},{ml:"അപവർത്തനം, പ്രകീർണ്ണനം, ആന്തരപ്രതിപതനം",en:"Refraction, dispersion and internal reflection"},{ml:"പ്രകീർണ്ണനം മാത്രം",en:"Dispersion only"}], correct:2},
+  {ml:"വൈദ്യുതകാന്തികസ്പെക്ട്രത്തിൽ ഏറ്റവും കുറഞ്ഞ തരംഗദൈർഘ്യമുള്ള വികിരണം ഏത്?", en:"In the electromagnetic spectrum, which radiation has the shortest wavelength?",
+   opts:[{ml:"റേഡിയോ തരംഗങ്ങൾ",en:"Radio waves"},{ml:"ഇൻഫ്രാറെഡ്",en:"Infrared"},{ml:"ഗാമ വികിരണം",en:"Gamma radiation"},{ml:"ദൃശ്യപ്രകാശം",en:"Visible light"}], correct:2},
+  {ml:"പ്രകാശത്തിന്റെ പ്രാഥമിക വർണ്ണങ്ങൾ ഏതെല്ലാം?", en:"What are the primary colours of light?",
+   opts:[{ml:"ചുവപ്പ്, മഞ്ഞ, നീല",en:"Red, Yellow, Blue"},{ml:"ചുവപ്പ്, പച്ച, നീല",en:"Red, Green, Blue"},{ml:"സയൻ, മജന്ത, മഞ്ഞ",en:"Cyan, Magenta, Yellow"},{ml:"ചുവപ്പ്, പച്ച, മഞ്ഞ",en:"Red, Green, Yellow"}], correct:1},
+  {ml:"ചുവപ്പും പച്ചയും ചേരുമ്പോൾ ലഭിക്കുന്ന ദ്വിതീയ വർണ്ണം ഏത്?", en:"Which secondary colour is obtained by mixing Red and Green light?",
+   opts:[{ml:"സയൻ",en:"Cyan"},{ml:"മജന്ത",en:"Magenta"},{ml:"മഞ്ഞ",en:"Yellow"},{ml:"ധവളം",en:"White"}], correct:2},
+  {ml:"നീലയും പച്ചയും ചേരുമ്പോൾ ലഭിക്കുന്ന ദ്വിതീയ വർണ്ണം ഏത്?", en:"Which secondary colour is obtained by mixing Blue and Green light?",
+   opts:[{ml:"മഞ്ഞ",en:"Yellow"},{ml:"സയൻ",en:"Cyan"},{ml:"മജന്ത",en:"Magenta"},{ml:"ധവളം",en:"White"}], correct:1},
+  {ml:"ചുവപ്പ്, പച്ച, നീല എന്നീ വർണ്ണങ്ങൾ ഒരേ തീവ്രതയിൽ ചേരുമ്പോൾ ലഭിക്കുന്നത് എന്ത്?", en:"What do you get when Red, Green and Blue light of equal intensity combine?",
+   opts:[{ml:"കറുപ്പ്",en:"Black"},{ml:"ധവളപ്രകാശം (White light)",en:"White light"},{ml:"മഞ്ഞ",en:"Yellow"},{ml:"ചാര നിറം",en:"Grey"}], correct:1}
+];
+
+let current = 0, score = 0, answers = [];
+const START = 21.5*60, END = 22.5*60; // minutes since midnight *60 -> using minutes directly below instead
+
+function setLang(l){
+  document.body.classList.toggle('en', l==='en');
+  document.getElementById('btn-ml').classList.toggle('active', l==='ml');
+  document.getElementById('btn-en').classList.toggle('active', l==='en');
+  localStorage.setItem('aa_lang', l);
+}
+
+function todayKey(){
+  const d = new Date();
+  return 'aa_unit3quiz_' + d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+}
+
+function withinWindow(){
+  const now = new Date();
+  const mins = now.getHours()*60 + now.getMinutes();
+  return mins >= (21*60+30) && mins <= (22*60+30);
+}
+
+function initGate(){
+  const done = localStorage.getItem(todayKey());
+  document.getElementById('gate').classList.add('show');
+  if(done){
+    document.getElementById('gate-locked').style.display='block';
+    document.getElementById('prev-score-line').textContent =
+      (document.body.classList.contains('en') ? 'Your score: ' : 'നിങ്ങളുടെ സ്കോർ: ') + done + '/14';
+    return;
+  }
+  if(!withinWindow()){
+    document.getElementById('gate-closed').style.display='block';
+    return;
+  }
+  document.getElementById('gate-open').style.display='block';
+}
+
+function startQuiz(){
+  document.getElementById('gate').classList.remove('show');
+  document.getElementById('quiz-area').classList.add('show');
+  current = 0; score = 0; answers = [];
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = QUESTIONS[current];
+  const pct = (current/QUESTIONS.length)*100;
+  document.getElementById('progress-bar').style.width = pct+'%';
+  const en = document.body.classList.contains('en');
+  let html = '<div class="card">';
+  html += '<div class="qnum">'+(en?'QUESTION ':'ചോദ്യം ')+(current+1)+' / '+QUESTIONS.length+'</div>';
+  html += '<div class="qtext">'+(en?q.en:q.ml)+'</div>';
+  html += '<div class="opts">';
+  q.opts.forEach((o,idx)=>{
+    html += '<button class="opt" onclick="selectOpt('+idx+')">'+(en?o.en:o.ml)+'</button>';
+  });
+  html += '</div></div>';
+  document.getElementById('question-holder').innerHTML = html;
+}
+
+function selectOpt(idx){
+  const q = QUESTIONS[current];
+  const correct = idx === q.correct;
+  if(correct) score++;
+  answers.push({idx, correct});
+  const btns = document.querySelectorAll('#question-holder .opt');
+  btns.forEach((b,i)=>{
+    b.disabled = true;
+    if(i===q.correct) b.classList.add('correct');
+    else if(i===idx) b.classList.add('wrong');
+  });
+  setTimeout(()=>{
+    current++;
+    if(current < QUESTIONS.length) renderQuestion();
+    else finishQuiz();
+  }, 650);
+}
+
+function finishQuiz(){
+  document.getElementById('quiz-area').classList.remove('show');
+  document.getElementById('result-area').classList.add('show');
+  localStorage.setItem(todayKey(), score);
+  const pct = Math.round((score/QUESTIONS.length)*100);
+  document.getElementById('score-ring').style.setProperty('--pct', pct);
+  document.getElementById('score-num').textContent = score+'/'+QUESTIONS.length;
+  const en = document.body.classList.contains('en');
+  let msg;
+  if(pct>=85) msg = en?'Excellent! Full spectrum mastery.':'മികച്ചത്! സ്പെക്ട്രം പൂർണ്ണമായി വഴങ്ങി.';
+  else if(pct>=60) msg = en?'Good work — revisit dispersion and colour mixing.':'നന്നായി — പ്രകീർണ്ണനവും വർണ്ണസങ്കലനവും ഒന്നുകൂടി നോക്കൂ.';
+  else msg = en?'Re-read pages 50–55 and try again tomorrow.':'50–55 പേജുകൾ വീണ്ടും വായിച്ച് നാളെ വീണ്ടും ശ്രമിക്കൂ.';
+  document.getElementById('result-msg').textContent = msg;
+}
+
+function reviewAnswers(){
+  const en = document.body.classList.contains('en');
+  let html = '';
+  QUESTIONS.forEach((q,i)=>{
+    const a = answers[i];
+    html += '<div class="card"><div class="qnum">'+(i+1)+'</div><div class="qtext">'+(en?q.en:q.ml)+'</div><div class="opts">';
+    q.opts.forEach((o,idx)=>{
+      let cls='opt';
+      if(idx===q.correct) cls+=' correct';
+      else if(idx===a.idx) cls+=' wrong';
+      html += '<div class="'+cls+'" style="cursor:default;">'+(en?o.en:o.ml)+'</div>';
+    });
+    html += '</div></div>';
+  });
+  document.getElementById('review-holder').innerHTML = html;
+}
+
+function shareWA(){
+  const en = document.body.classList.contains('en');
+  const text = (en
+    ? 'I scored '+score+'/'+QUESTIONS.length+' on the Abacus Academy Physics Unit 3 quiz (Vision & Colours)! Try it: '
+    : 'ഞാൻ Abacus Academy ഭൗതികശാസ്ത്രം യൂണിറ്റ് 3 ക്വിസിൽ '+score+'/'+QUESTIONS.length+' സ്കോർ നേടി! നിങ്ങളും ശ്രമിക്കൂ: ')
+    + window.location.href;
+  window.open('https://wa.me/?text='+encodeURIComponent(text), '_blank');
+}
+
+(function(){
+  const savedLang = localStorage.getItem('aa_lang') || 'ml';
+  setLang(savedLang);
+  document.getElementById('time-now').textContent = '';
+  initGate();
+})();
+</script>
+</body>
+</html>
